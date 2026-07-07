@@ -1,6 +1,4 @@
 *.pdf
 deployed.html
-worker/.dev.vars
-worker/node_modules/
-worker/.wrangler/
-worker/package-lock.json
+.vercel/
+worker/

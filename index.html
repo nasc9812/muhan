@@ -324,12 +324,12 @@ const PROXIES=[
 
 /* 토스증권 시세 중계 워커 — API 키는 워커(서버)에만 존재하고 이 페이지에는 없다.
    TQQQ·SOXL 실시간가(야간거래 포함) + 확정 일봉 종가 + 환율을 한 번에 받는다. */
-const TOSS_PROXY_DEFAULT=''; // Cloudflare Worker 배포 후 주소 입력
+const TOSS_PROXY_DEFAULT=''; // 중계 서버 배포 후 전체 주소 입력 (예: https://xxx.vercel.app/api/summary)
 const TOSS_PROXY=(localStorage.getItem('mm_toss_proxy')||TOSS_PROXY_DEFAULT).trim().replace(/\/+$/,'');
 async function loadToss(){
   if(!TOSS_PROXY)return false;
   try{
-    const r=await fetch(TOSS_PROXY+'/v1/summary',{signal:AbortSignal.timeout(8000)});
+    const r=await fetch(TOSS_PROXY,{signal:AbortSignal.timeout(8000)});
     if(!r.ok)return false;
     const j=await r.json();
     let got=false;
