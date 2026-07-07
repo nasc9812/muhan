@@ -1,7 +1,3 @@
 *.pdf
 deployed.html
-.vercel/
 worker/
-
-.vercel
-.env*

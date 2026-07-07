@@ -1,5 +1,5 @@
 /* 무한매수법 매매 시트 서비스워커 — 오프라인에서도 앱 셸이 열리도록 캐시 */
-const CACHE = 'mm-v1.1';
+const CACHE = 'mm-v1.2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
