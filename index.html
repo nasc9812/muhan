@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>무한매수법 V4.0 매매 시트 — 시세 · 차트 · 프로세스 관리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♾️</text></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1d33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="무한매수법">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f8fb; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0;
+  --navy:#0b1d33; --navy2:#15417e; --pri:#2f6df6;
+  --up:#dc2626; --down:#2563eb; --amber:#b45309; --green:#059669;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+section{scroll-margin-top:70px}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--sub)}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:11px 20px}
+.nav-logo{font-weight:800;font-size:16.5px;color:var(--navy);white-space:nowrap}
+.nav-logo em{font-style:normal;color:var(--pri)}
+.nav-links{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--sub);font-size:14.5px;font-weight:600}
+.nav-links a:hover{color:var(--pri);text-decoration:none}
+
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:30px 20px 26px;text-align:center}
+.hero h1{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.4px}
+.hero p{color:#9db4d8;font-size:14px;margin-top:6px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px}
+.sec-head{margin-bottom:18px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(20px,3vw,24px);font-weight:800;letter-spacing:-.3px}
+.sec-head .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--pri);text-transform:uppercase;display:block}
+.sec-head .spacer{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;border:none;cursor:pointer;font-family:inherit}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:#132c4d}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-pri:hover{background:#1d5ae8}
+.btn-line{background:#fff;color:var(--sub);border:1.5px solid var(--line)}
+.btn-line:hover{border-color:#94a3b8;color:var(--ink)}
+.btn-danger{background:#fff;color:var(--up);border:1.5px solid #fecaca}
+.btn-danger:hover{background:#fef2f2}
+.btn-mini{padding:7px 13px;font-size:13px;border-radius:8px}
+
+.mkt-status{font-size:12.5px;color:var(--sub)}
+.mkt-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.mkt-idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.mkt-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.mkt-card .row1{display:flex;align-items:baseline;gap:8px}
+.mkt-card .name{font-weight:800;font-size:15px}
+.mkt-card .sym{font-size:11.5px;color:#94a3b8;font-weight:700}
+.mkt-card .price{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:6px;letter-spacing:-.3px}
+.mkt-idx .mkt-card .price{font-size:19px}
+.mkt-card .chg{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.mkt-card .sub{font-size:12px;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
+.mkt-card.accent{border-top:3px solid var(--pri)}
+
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:9px 22px;border:none;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;color:var(--sub);font-family:inherit}
+.seg button.active{background:var(--navy);color:#fff}
+.chart-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chart-tools label{font-size:13px;font-weight:700;color:var(--sub)}
+.chart-tools input{width:120px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:inherit}
+.chart-tools input:focus{outline:none;border-color:var(--pri)}
+.chart-wrap{position:relative;height:380px}
+.avg-badge{margin-top:12px;font-size:14px;color:var(--sub);background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-variant-numeric:tabular-nums}
+#chartMsg{font-size:14px;color:var(--sub);padding:6px 2px}
+
+/* 프로세스 */
+.proc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.proc-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.05);transition:border-color .15s}
+.proc-card:hover{border-color:#94a3b8}
+.proc-card.active{border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,109,246,.12)}
+.proc-card .pname{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proc-card .pstats{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.8;font-variant-numeric:tabular-nums}
+.proc-card .pval{font-size:14px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.badge.normal{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+.badge.reverse{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.badge.tk{background:#f1f5f9;color:var(--sub);border:1px solid var(--line)}
+.proc-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.proc-head h3{font-size:19px;font-weight:800}
+.proc-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.in-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}
+.in-grid label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:5px}
+.in-grid label .lt{font-weight:400;color:#94a3b8}
+.in-grid input,.in-grid select{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.in-grid input:focus,.in-grid select:focus{outline:none;border-color:var(--pri)}
+.in-flex{display:flex;gap:6px}
+.in-flex input{flex:1}
+.fill-btn{flex:none;padding:0 12px;border:1.5px solid var(--line);background:#f8fafc;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--sub);font-family:inherit;white-space:nowrap}
+.fill-btn:hover{border-color:var(--pri);color:var(--pri)}
+.radio-row{display:flex;gap:18px;align-items:center;padding:4px 0 8px;flex-wrap:wrap}
+.radio-row label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.gray{background:#f1f5f9;border-color:var(--line);color:var(--sub)}
+.chip.hot{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.chip.green{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.res-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.res-note{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.7}
+hr.sep{border:none;border-top:1px solid var(--line);margin:22px 0}
+
+.xtbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin:10px 0}
+.xtbl th,.xtbl td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+.xtbl th{background:#f1f5f9;font-weight:700}
+.xtbl .thead-buy th{background:#fee2e2;color:#991b1b}
+.xtbl .thead-sell th{background:#dbeafe;color:#1e40af}
+.xtbl td.lab{font-weight:700;background:#fafafa}
+.xtbl tr:nth-child(even) td{background:#fcfcfd}
+.hist-wrap{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.hist-wrap .xtbl{margin:0;font-size:13px}
+.hist-wrap .xtbl th{position:sticky;top:0;z-index:1}
+.mini-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:10px 0}
+.mini-charts .mc{position:relative;height:210px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+
+.rec-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:18px}
+.rec-box .in-grid{margin:12px 0 6px}
+.prev-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:8px 0;font-size:14px}
+.prev-row .ptype{font-weight:800;min-width:110px}
+.prev-row input{width:100px;padding:6px 9px;border:1.5px solid var(--line);border-radius:7px;font-size:14px;font-family:inherit}
+.prev-row .plab{font-size:12.5px;color:var(--sub)}
+
+.callout{border-radius:10px;padding:12px 15px;font-size:14px;margin:12px 0;line-height:1.6}
+.callout.warn{background:#fef3c7;border:1px solid #fcd34d;color:#78350f}
+.callout.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+.callout.danger{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.callout.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:99;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{background:var(--navy);color:#9db4d8;padding:34px 20px;font-size:13px;line-height:1.8}
+.foot-inner{max-width:1120px;margin:0 auto}
+footer h4{color:#fff;font-size:14.5px;margin-bottom:6px}
+footer .foot-block{margin-bottom:16px}
+footer a{color:#8fc1ff}
+.foot-meta{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;color:#6b83a8;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:640px){
+  .wrap{padding:32px 14px}
+  .chart-wrap{height:300px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">무한매수법 <em>V4.0</em> 매매 시트</div>
+    <div class="nav-links">
+      <a href="#market">시세</a>
+      <a href="#chart">차트</a>
+      <a href="#proc">프로세스</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>무한매수법 V4.0 매매 시트</h1>
+  <p>시세 · 차트 · 프로세스별 주문표와 매매 이력을 한 곳에서 자동 관리</p>
+</header>
+
+<!-- ================= 시세 ================= -->
+<section id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Market</span><h2>시세 현황</h2></div>
+      <div class="spacer"></div>
+      <span class="mkt-status" id="mktStatus">시세 불러오는 중…</span>
+      <button class="btn btn-line btn-mini" onclick="refreshAll()">↻ 새로고침</button>
+    </div>
+    <div class="mkt-hero" id="mktHero"></div>
+    <div class="mkt-idx" id="mktIdx"></div>
+  </div>
+</section>
+
+<!-- ================= 차트 ================= -->
+<section id="chart" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Chart</span><h2>1년 종가 차트 &amp; 내 평단 위치</h2></div>
+    </div>
+    <div class="card">
+      <div class="chart-tools">
+        <div class="seg">
+          <button id="segTQQQ" class="active" onclick="setChartSym('TQQQ')">TQQQ</button>
+          <button id="segSOXL" onclick="setChartSym('SOXL')">SOXL</button>
+        </div>
+        <label>내 평단 ($) <input type="number" id="c_avg" step="0.01" placeholder="예: 38.30"></label>
+      </div>
+      <div id="chartMsg"></div>
+      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+      <div class="avg-badge" id="avgBadge">평단을 입력하면 차트에 빨간 점선으로 내 위치가 표시됩니다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 프로세스 ================= -->
+<section id="proc">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">My Sheets</span><h2>내 프로세스</h2></div>
+      <div class="spacer"></div>
+      <button class="btn btn-line btn-mini" onclick="exportAll()">⬇ 전체 백업(JSON)</button>
+      <button class="btn btn-line btn-mini" onclick="$('importFile').click()">⬆ 백업 불러오기</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
+      <button class="btn btn-pri btn-mini" onclick="toggleNewForm()">＋ 새 프로세스</button>
+    </div>
+
+    <!-- 새 프로세스 생성 폼 -->
+    <div class="card" id="newForm" style="display:none;margin-bottom:16px">
+      <b style="font-size:16px">새 프로세스 만들기</b>
+      <div class="radio-row" style="margin-top:10px">
+        <label><input type="radio" name="np_mode" value="first" checked onchange="npModeChange()"> 처음 시작 (신규 사이클)</label>
+        <label><input type="radio" name="np_mode" value="mid" onchange="npModeChange()"> 중간 시작 (진행 중인 무매 이어서)</label>
+      </div>
+      <div class="in-grid">
+        <div><label>종목</label><select id="np_ticker"><option value="TQQQ">TQQQ</option><option value="SOXL">SOXL</option></select></div>
+        <div><label>분할수</label><select id="np_split"><option value="20">20분할</option><option value="40" selected>40분할</option></select></div>
+        <div><label id="np_cash_label">투자 원금 ($)</label><input type="number" id="np_cash" step="0.01" placeholder="예: 7000"></div>
+        <div><label>이름 <span class="lt">· 비우면 자동</span></label><input type="text" id="np_name" placeholder="예: TQQQ 20분할 #1"></div>
+        <div><label>큰수 % <span class="lt">· 10~15</span></label><input type="number" id="np_bigpct" step="0.5" value="12"></div>
+      </div>
+      <div id="np_midFields" style="display:none">
+        <div class="in-grid">
+          <div><label>현재 T값</label><input type="number" id="np_T" step="0.000001" placeholder="예: 8.6"></div>
+          <div><label>평단 ($)</label><input type="number" id="np_avg" step="0.01" placeholder="예: 38.30"></div>
+          <div><label>보유수량 (주)</label><input type="number" id="np_qty" step="1" placeholder="예: 110"></div>
+          <div><label>현 사이클 실현손익 ($) <span class="lt">· 선택, 이미 매도한 손익</span></label><input type="number" id="np_realized" step="0.01" placeholder="예: 150 (없으면 비움)"></div>
+        </div>
+        <p class="res-note">※ 중간 시작의 "잔금"은 위의 금액 칸에 입력하세요. T값이 분할수−1을 넘으면 자동으로 리버스모드로 등록되며, 리버스 첫 매도(MOC)를 이미 했는지 아래에서 선택합니다.<br>※ 평가 수익률의 기준 원금은 <b>잔금 + 보유수량×평단 − 실현손익</b>으로 자동 추정됩니다. 이번 사이클에서 이미 매도(쿼터매도 등)한 손익이 있다면 실현손익 칸에 적어주세요 — 수익률과 실현손익 표시가 정확해집니다.</p>
+        <div class="radio-row" id="np_revRow" style="display:none">
+          <label><input type="radio" name="np_rev" value="0" checked> 소진 직후 — 첫 MOC 매도 아직 안 함</label>
+          <label><input type="radio" name="np_rev" value="1"> 리버스 진행 중 — 첫 매도 이후</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-navy" onclick="createProc()">만들기</button>
+        <button class="btn btn-line" onclick="toggleNewForm()">닫기</button>
+      </div>
+    </div>
+
+    <div class="proc-grid" id="procList"></div>
+    <div id="procDetail"></div>
+
+    <div class="callout warn" style="margin-top:18px">⚠️ 모든 데이터는 <b>이 브라우저(localStorage)</b>에만 저장됩니다. 브라우저 데이터 삭제 시 이력이 사라지므로 <b>[전체 백업(JSON)]</b>을 주기적으로 받아두세요. 체결 자동 판정은 방법론 원문 규칙 기반의 참고치이며, 실제 계좌 체결 내역과 반드시 대조하세요.</div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-block">
+      <h4>출처 · 데이터</h4>
+      방법론: 라오어 「무한매수법 V4.0 방법론」 — 네이버 카페 무한매수법 (<a href="https://cafe.naver.com/infinitebuying" target="_blank" rel="noopener">cafe.naver.com/infinitebuying</a>)<br>
+      시세·차트: Yahoo Finance (15분 이상 지연 가능) · 환율 보조: open.er-api.com
+    </div>
+    <div class="foot-block">
+      <h4>투자 위험 안내</h4>
+      TQQQ·SOXL은 3배 레버리지 ETF로 원금 전액 손실이 가능한 고위험 상품입니다. 본 도구는 투자 권유가 아니며 모든 투자 판단과 책임은 본인에게 있습니다.
+    </div>
+    <div class="foot-meta">
+      <span>무한매수법 V4.0 매매 시트 · v1.0 (2026-07-07)</span>
+      <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ 맨 위로</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== 공통 유틸 ===== */
+const $=id=>document.getElementById(id);
+const EPS=1e-9;
+const round2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const trunc2=x=>Math.floor(x*100+EPS)/100;
+const flr=x=>Math.floor(x+EPS);
+const fmt$=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtNum=(x,d=2)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtKR=x=>x.toLocaleString('ko-KR',{maximumFractionDigits:0});
+const fmtT=x=>parseFloat(x.toFixed(6));
+const sgn$=x=>`${x>=0?'+':'−'}$${fmt$(Math.abs(x))}`;
+const sgnPct=x=>`${x>=0?'+':'−'}${Math.abs(x).toFixed(2)}%`;
+const num=id=>{const el=$(id);if(!el)return null;const v=parseFloat(el.value);return isNaN(v)?null:v;};
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* ===== 시세 ===== */
+const QUOTE_DEFS=[
+  {sym:'TQQQ', name:'TQQQ', type:'etf', desc:'나스닥100 3배 레버리지'},
+  {sym:'SOXL', name:'SOXL', type:'etf', desc:'반도체 3배 레버리지'},
+  {sym:'KRW=X', name:'원/달러 환율', type:'fx', desc:'USD/KRW'},
+  {sym:'^IXIC', name:'나스닥 종합', type:'idx', desc:'NASDAQ Composite'},
+  {sym:'^NDX', name:'나스닥 100', type:'idx', desc:'TQQQ 기초지수'},
+  {sym:'^GSPC', name:'S&P 500', type:'idx', desc:'미국 대형주'},
+  {sym:'^SOX', name:'필라델피아 반도체', type:'idx', desc:'반도체 업종 지수'},
+  {sym:'^VIX', name:'VIX', type:'idx', desc:'변동성 지수'},
+];
+const QUOTES={};
+let KRW=null, chartData={}, chartObj=null, curSym='TQQQ';
+
+const PROXIES=[
+  u=>u,
+  u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+];
+async function fetchJSON(url,validate){
+  validate=validate||(j=>j&&typeof j==='object');
+  for(const p of PROXIES){
+    try{
+      const r=await fetch(p(url),{signal:AbortSignal.timeout(14000)});
+      if(!r.ok)continue;
+      const j=await r.json();
+      if(validate(j))return j;
+    }catch(e){}
+  }
+  throw new Error('모든 데이터 소스 연결 실패');
+}
+function saveCache(k,v){try{localStorage.setItem(k,JSON.stringify({v,at:Date.now()}))}catch(e){}}
+function loadCache(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function setStatus(t){$('mktStatus').textContent=t;}
+
+/* 미국 정규장(09:30~16:00 ET) 여부 — 공휴일은 반영하지 않는 근사치 */
+function usMarketOpen(){
+  try{
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,weekday:'short',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());
+    const g=t=>{const x=parts.find(p=>p.type===t);return x?x.value:'';};
+    const wd=g('weekday');
+    if(wd==='Sat'||wd==='Sun')return false;
+    const m=(parseInt(g('hour'),10)%24)*60+parseInt(g('minute'),10);
+    return m>=570&&m<960;
+  }catch(e){return false;}
+}
+// 주문 기준 '전일 종가' — 장중에는 last가 실시간가라서 prev(직전 확정 종가)를 사용
+function refClose(sym){
+  const q=QUOTES[sym];if(!q)return null;
+  return (usMarketOpen()&&q.prev)?q.prev:q.last;
+}
+
+async function loadQuotes(){
+  setStatus('시세 불러오는 중…');
+  let ok=false;
+  try{
+    const syms=QUOTE_DEFS.map(d=>encodeURIComponent(d.sym)).join(',');
+    const j=await fetchJSON(
+      `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${syms}&range=5d&interval=1d`,
+      x=>x&&x.spark&&Array.isArray(x.spark.result)&&x.spark.result.length>0
+    );
+    j.spark.result.forEach(r=>{
+      const resp=r&&r.response&&r.response[0]; if(!resp)return;
+      const closes=((resp.indicators||{}).quote||[{}])[0].close||[];
+      const cl=closes.filter(v=>v!=null).map(Number);
+      const meta=resp.meta||{};
+      const last=(typeof meta.regularMarketPrice==='number')?meta.regularMarketPrice:cl[cl.length-1];
+      const prev=(typeof meta.previousClose==='number')?meta.previousClose:(cl.length>1?cl[cl.length-2]:last);
+      if(last!=null)QUOTES[r.symbol]={last:+last,prev:+prev,closes:cl};
+    });
+    ok=QUOTE_DEFS.some(d=>QUOTES[d.sym]);
+  }catch(e){}
+  if(!QUOTES['KRW=X']){
+    try{
+      const f=await fetchJSON('https://open.er-api.com/v6/latest/USD',x=>x&&x.rates&&x.rates.KRW);
+      QUOTES['KRW=X']={last:f.rates.KRW,prev:f.rates.KRW,closes:[]};
+      ok=true;
+    }catch(e){}
+  }
+  KRW=QUOTES['KRW=X']?QUOTES['KRW=X'].last:null;
+  if(ok){
+    saveCache('mm_q',QUOTES);
+    renderCards();
+    setStatus(`업데이트 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} · Yahoo Finance · ${usMarketOpen()?'🟢 미국 장중 (실시간가)':'미국 장 마감'}`);
+    renderProcs();renderDetail();
+  }else{
+    const c=loadCache('mm_q');
+    if(c&&c.v){
+      Object.assign(QUOTES,c.v);
+      KRW=QUOTES['KRW=X']?QUOTES['KRW=X'].last:null;
+      renderCards();
+      setStatus(`⚠️ 연결 실패 — ${new Date(c.at).toLocaleString('ko-KR')} 캐시 표시 중`);
+      renderProcs();renderDetail();
+    }else{
+      setStatus('⚠️ 시세를 불러오지 못했습니다. 네트워크 확인 후 새로고침 해주세요.');
+      renderCards();
+    }
+  }
+}
+function cardHTML(def){
+  const q=QUOTES[def.sym];
+  let body;
+  if(!q){
+    body=`<div class="price" style="color:#cbd5e1">—</div><div class="sub">${def.desc}</div>`;
+  }else{
+    const chg=q.prev?(q.last-q.prev)/q.prev*100:0;
+    const cls=chg>1e-4?'up':chg<-1e-4?'down':'flat';
+    const arrow=cls==='up'?'▲':cls==='down'?'▼':'−';
+    const price=def.type==='fx'?'₩'+fmtNum(q.last):(def.type==='etf'?'$':'')+fmtNum(q.last);
+    let sub=def.desc;
+    if(def.type==='etf'&&KRW)sub=`≈ ₩${fmtKR(q.last*KRW)} · ${def.desc}`;
+    body=`<div class="price">${price} <span class="chg ${cls}">${arrow} ${Math.abs(chg).toFixed(2)}%</span></div>
+      <div class="sub">전일 ${fmtNum(q.prev)} · ${sub}</div>`;
+  }
+  return `<div class="mkt-card${def.type==='etf'?' accent':''}">
+    <div class="row1"><span class="name">${def.name}</span><span class="sym">${def.sym.replace('^','').replace('=X','')}</span></div>${body}</div>`;
+}
+function renderCards(){
+  $('mktHero').innerHTML=QUOTE_DEFS.filter(d=>d.type!=='idx').map(cardHTML).join('');
+  $('mktIdx').innerHTML=QUOTE_DEFS.filter(d=>d.type==='idx').map(cardHTML).join('');
+}
+
+/* ===== 차트 ===== */
+function fmtDate(ts){
+  const d=new Date(ts*1000);
+  return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+}
+// 거래일(yyyy-mm-dd)은 미국 동부 기준 — 한국 시간으로 변환하면 다음날 새벽이 되어 하루 밀림
+const isoET=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(ts*1000));
+async function loadChartData(sym,force){
+  if(force)delete chartData[sym];
+  if(chartData[sym]){if(sym===curSym)drawChart();return;}
+  if(sym===curSym)$('chartMsg').textContent='차트 데이터 불러오는 중…';
+  try{
+    const j=await fetchJSON(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1d`,
+      x=>x&&x.chart&&x.chart.result&&x.chart.result[0]
+    );
+    const res=j.chart.result[0];
+    const ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[];
+    const labels=[],closes=[],dates=[];
+    ts.forEach((t,i)=>{if(cl[i]!=null){labels.push(fmtDate(t));closes.push(round2(cl[i]));dates.push(isoET(t));}});
+    if(closes.length){chartData[sym]={labels,closes,dates};saveCache('mm_ch_'+sym,chartData[sym]);}
+  }catch(e){}
+  if(!chartData[sym]){
+    const c=loadCache('mm_ch_'+sym);
+    if(c&&c.v)chartData[sym]=c.v;
+  }
+  if(sym===curSym)drawChart();
+  renderAll();
+}
+function setChartSym(sym){
+  curSym=sym;
+  $('segTQQQ').classList.toggle('active',sym==='TQQQ');
+  $('segSOXL').classList.toggle('active',sym==='SOXL');
+  loadChartData(sym);
+  drawChart();
+}
+function drawChart(){
+  const msg=$('chartMsg'), badge=$('avgBadge');
+  if(typeof Chart==='undefined'){msg.textContent='⚠️ 차트 라이브러리(CDN) 로드 실패 — 인터넷 연결을 확인하세요.';return;}
+  const d=chartData[curSym];
+  if(!d){msg.textContent='차트 데이터 로드 중…';return;}
+  msg.textContent='';
+  const avg=num('c_avg');
+  const ds=[{
+    label:curSym+' 종가',data:d.closes,borderColor:'#2f6df6',
+    backgroundColor:'rgba(47,109,246,.07)',fill:true,pointRadius:0,pointHitRadius:8,
+    borderWidth:2,tension:.15
+  }];
+  if(avg&&avg>0)ds.push({
+    label:'내 평단 $'+fmtNum(avg),data:d.closes.map(()=>avg),borderColor:'#dc2626',
+    borderDash:[7,5],pointRadius:0,borderWidth:1.7,fill:false
+  });
+  if(chartObj)chartObj.destroy();
+  chartObj=new Chart($('mainChart'),{
+    type:'line',
+    data:{labels:d.labels,datasets:ds},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{boxWidth:16}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: $${fmtNum(c.parsed.y)}`}}
+      },
+      scales:{
+        x:{ticks:{maxTicksLimit:12,maxRotation:0},grid:{display:false}},
+        y:{ticks:{callback:v=>'$'+v}}
+      }
+    }
+  });
+  const last=d.closes[d.closes.length-1];
+  if(avg&&avg>0&&last){
+    const diff=(last-avg)/avg*100;
+    const cls=diff>=0?'up':'down';
+    badge.innerHTML=`${curSym} 최근 종가 <b>$${fmtNum(last)}</b> 는 내 평단 <b>$${fmtNum(avg)}</b> 대비 <b class="${cls}">${diff>=0?'+':''}${diff.toFixed(2)}%</b> ${diff>=0?'위에':'아래에'} 있습니다.`;
+  }else{
+    badge.textContent='평단을 입력하면 차트에 빨간 점선으로 내 위치가 표시됩니다';
+  }
+}
+
+/* ===== 계산 코어 ===== */
+function starPct(ticker,split,T){
+  if(ticker==='TQQQ')return split===20?15-1.5*T:15-0.75*T;
+  return split===20?20-2*T:20-T;
+}
+function ladder(budget,startK,count){
+  const rows=[];
+  for(let k=startK;k<startK+count;k++){
+    const p=trunc2(budget/k);
+    if(p<=0)break;
+    rows.push({label:'사다리',price:p,qty:1});
+  }
+  return rows;
+}
+function buyTable(rows){
+  if(!rows.length)return '<div class="callout info">오늘 매수 주문이 없습니다.</div>';
+  let h='<table class="xtbl"><tr class="thead-buy"><th>구분</th><th>LOC 가격 ($)</th><th>수량 (주)</th></tr>';
+  rows.forEach(r=>{h+=`<tr><td class="lab">${r.label}</td><td>${typeof r.price==='number'?fmt$(r.price):r.price}</td><td>${r.qty}</td></tr>`;});
+  return h+'</table>';
+}
+function sellTable(rows){
+  if(!rows.length)return '<div class="callout info">오늘 매도 주문이 없습니다. (보유 0)</div>';
+  let h='<table class="xtbl"><tr class="thead-sell"><th>구분</th><th>가격 ($)</th><th>수량 (주)</th></tr>';
+  rows.forEach(r=>{h+=`<tr><td class="lab">${r.label}</td><td>${typeof r.price==='number'?fmt$(r.price):r.price}</td><td>${r.qty}</td></tr>`;});
+  return h+'</table>';
+}
+// 별지점(리버스): 직전 5거래일 종가 평균 — 차트 데이터에서 자동
+function getStarR(p,forRecord){
+  const d=chartData[p.ticker];
+  let cl=d?d.closes:(QUOTES[p.ticker]?QUOTES[p.ticker].closes:null);
+  if(!cl)return null;
+  if(usMarketOpen())cl=cl.slice(0,-1); // 장중이면 마지막 캔들이 실시간가라 제외
+  if(cl.length<5)return null;
+  const seg=forRecord&&cl.length>=6?cl.slice(-6,-1):cl.slice(-5);
+  return round2(seg.reduce((a,b)=>a+b,0)/seg.length);
+}
+// 오늘의 주문표 생성
+function computeOrders(p){
+  const st=p.st,split=p.split,ticker=p.ticker;
+  const r={phase:'',buyRows:[],sellRows:[],notes:[],warn:null,chips:[]};
+  if(st.mode==='reverse'){
+    const divN=split/2;
+    r.phase=st.revDay===0?'리버스 · 첫날':'리버스 · 진행';
+    const sellN=st.qty>0?Math.max(1,flr(st.qty/divN)):0; // 등분 결과 0주면 최소 1주 (매도 불능 교착 방지)
+    if(st.revDay===0){
+      r.sellRows=[{label:'무조건매도 · MOC',price:'종가 체결',qty:sellN}];
+      r.notes.push('소진 후 첫날: 별지점 계산 없이 MOC 무조건매도 · <b>매수 없음</b>');
+      r.chips.push(['gray',`매도 ${divN}등분 (내림)`]);
+    }else{
+      const sR=getStarR(p,false);
+      if(!sR){r.warn='별지점(직전 5거래일 종가 평균)을 계산할 차트 데이터가 없습니다. [새로고침]을 눌러주세요.';return r;}
+      const bs=round2(sR-0.01), qB=st.cash/4, n1=flr(qB/bs);
+      r.sellRows=[{label:'★ LOC 매도',price:sR,qty:sellN}];
+      r.buyRows=n1>=1?[{label:'★ − 0.01',price:bs,qty:n1},...ladder(qB,n1+1,8)]:ladder(qB,1,8);
+      r.chips.push(['',`별지점 ★ $${fmt$(sR)} (5일 종가 평균)`]);
+      r.chips.push(['',`쿼터매수액 $${fmt$(qB)}`]);
+      r.chips.push(['gray',`매도 ${divN}등분`]);
+      const cut=ticker==='TQQQ'?15:20;
+      r.notes.push(`종료 조건: 종가가 <b>$${fmt$(round2(st.avg*(1-cut/100)))}</b> (평단 −${cut}%)를 넘어 마감하면 일반모드 복귀`);
+    }
+    return r;
+  }
+  // 일반모드
+  if(st.T>split-1){r.warn='소진 상태입니다. 체결 기록 시 자동으로 리버스모드로 전환됩니다.';return r;}
+  const budget=st.cash/(split-st.T);
+  r.budget=budget;
+  if(st.T===0&&st.qty===0){
+    r.phase='처음매수';
+    const base=refClose(ticker);
+    if(base==null){r.warn='시세 로드 후 첫날 매수표가 생성됩니다. 상단 [새로고침]을 눌러주세요.';return r;}
+    const big=round2(base*(1+(p.bigPct||12)/100));
+    const n=flr(budget/big);
+    if(n<1){r.warn=`1회매수금($${fmt$(budget)})이 큰수 가격($${fmt$(big)})보다 작습니다. 분할수/원금을 확인하세요.`;return r;}
+    r.buyRows=[{label:`큰수 (전일종가 +${p.bigPct||12}%)`,price:big,qty:n},...ladder(budget,n+1,8)];
+    r.chips.push(['',`1회매수금 $${fmt$(budget)}`]);
+    r.chips.push(['gray',`전일 종가 $${fmt$(base)}`]);
+    r.notes.push('전부 LOC 매수 · 체결되면 T=1');
+    return r;
+  }
+  const sp=starPct(ticker,split,st.T), star=round2(st.avg*(1+sp/100)), bs=round2(star-0.01);
+  const isFirst=st.T<split/2;
+  r.phase=isFirst?'전반전':'후반전';
+  r.star=star;
+  if(isFirst){
+    const n1=flr((budget/2)/bs), n2=flr((budget-n1*bs)/st.avg);
+    r.buyRows=[{label:'★ − 0.01',price:bs,qty:n1},{label:'평단',price:st.avg,qty:n2},...ladder(budget,n1+n2+1,8)];
+  }else{
+    const n1=flr(budget/bs);
+    r.buyRows=[{label:'★ − 0.01',price:bs,qty:n1},...ladder(budget,n1+1,8)];
+  }
+  if(st.qty>0){
+    const q4=flr(st.qty/4), lp=ticker==='TQQQ'?15:20;
+    if(q4>0)r.sellRows.push({label:'쿼터매도 · ★ LOC',price:star,qty:q4});
+    r.sellRows.push({label:`+${lp}% 지정가매도`,price:round2(st.avg*(1+lp/100)),qty:st.qty-q4});
+  }
+  r.chips.push(['',`별% ${sp>=0?'+':''}${sp.toFixed(2)}%`]);
+  r.chips.push(['',`별지점 ★ $${fmt$(star)}`]);
+  r.chips.push(['',`1회매수금 $${fmt$(budget)}`]);
+  return r;
+}
+// 종가 기반 체결 자동 판정 → 이벤트 목록
+function judgeFills(p,close,opts){
+  const st=p.st,split=p.split;
+  const ev=[];
+  if(st.mode==='reverse'){
+    const divN=split/2;
+    const sellN=st.qty>0?Math.max(1,flr(st.qty/divN)):0;
+    if(st.revDay===0){
+      if(sellN>0)ev.push({type:'MOC매도',price:close,qty:sellN});
+    }else{
+      const sR=opts.starR;
+      if(!sR)return ev;
+      if(close>=sR-EPS){
+        if(sellN>0)ev.push({type:'리버스매도',price:close,qty:sellN});
+      }else if(close<=round2(sR-0.01)+EPS){
+        const n=flr((st.cash/4)/close);
+        if(n>0)ev.push({type:'리버스매수',price:close,qty:n});
+      }
+    }
+    return ev;
+  }
+  const budget=st.cash/(split-st.T);
+  if(st.T===0&&st.qty===0){
+    // 기록은 장 마감 후 — 이때 last는 기록하려는 종가 자체이므로 prev가 그날 주문의 기준 전일종가
+    const q=QUOTES[p.ticker];
+    const prevC=q?(q.prev||q.last):null;
+    const big=prevC?round2(prevC*(1+(p.bigPct||12)/100)):null;
+    if(big===null||close<=big+EPS){
+      const n=flr(budget/close);
+      if(n>0)ev.push({type:'매수',price:close,qty:n,half:false});
+    }
+    return ev;
+  }
+  const sp=starPct(p.ticker,split,st.T), star=round2(st.avg*(1+sp/100)), bs=round2(star-0.01);
+  const q4o=flr(st.qty/4);
+  if(opts.limitFilled&&st.qty>0){
+    const lp=p.ticker==='TQQQ'?15:20;
+    ev.push({type:'지정가매도',price:round2(st.avg*(1+lp/100)),qty:st.qty-q4o});
+  }
+  if(st.qty>0&&close>=star-EPS&&q4o>0)ev.push({type:'쿼터매도',price:close,qty:q4o});
+  if(close<=bs+EPS){
+    let n=0,half=false;
+    if(st.T<split/2){
+      if(close<=st.avg+EPS){
+        const n1=flr((budget/2)/bs),n2=flr((budget-n1*bs)/st.avg);
+        n=Math.max(n1+n2,flr(budget/close));
+      }else{
+        n=flr((budget/2)/bs);half=true;
+      }
+    }else{
+      n=flr(budget/close);
+    }
+    if(n>0)ev.push({type:'매수',price:close,qty:n,half});
+  }
+  return ev;
+}
+// 이벤트 적용 (순수 함수): {st, rows(after 제외), flags}
+function applyEvents(st0,split,events){
+  const st={...st0};st.realized=st.realized||0;
+  const rows=[];let sold=false;
+  const order={'지정가매도':0,'MOC매도':1,'쿼터매도':1,'리버스매도':1,'매수':2,'리버스매수':2};
+  const evs=[...events].sort((a,b)=>(order[a.type]||9)-(order[b.type]||9));
+  for(const e of evs){
+    if(!e.qty||e.qty<=0||!e.price||e.price<=0)continue;
+    const amt=e.qty*e.price;
+    let pl=null;
+    const isSell=e.type==='지정가매도'||e.type==='쿼터매도'||e.type==='MOC매도'||e.type==='리버스매도';
+    if(isSell){
+      pl=st.avg>0?round2((e.price-st.avg)*e.qty):0; // 실현손익 = (매도가 − 매도 시점 평단) × 수량
+      st.realized=round2(st.realized+pl);
+    }
+    if(e.type==='지정가매도'){st.cash+=amt;st.qty-=e.qty;st.T*=0.25;sold=true;}
+    else if(e.type==='쿼터매도'){st.cash+=amt;st.qty-=e.qty;st.T*=0.75;sold=true;}
+    else if(e.type==='MOC매도'||e.type==='리버스매도'){st.cash+=amt;st.qty-=e.qty;st.T*=(split===20?0.9:0.95);sold=true;}
+    else if(e.type==='매수'){
+      st.cash-=amt;
+      st.avg=(st.qty+e.qty)>0?(st.qty*st.avg+amt)/(st.qty+e.qty):e.price;
+      st.qty+=e.qty;st.T+=e.half?0.5:1;
+    }
+    else if(e.type==='리버스매수'){
+      st.cash-=amt;
+      st.avg=(st.qty+e.qty)>0?(st.qty*st.avg+amt)/(st.qty+e.qty):e.price;
+      st.qty+=e.qty;st.T+=(split-st.T)*0.25;
+    }
+    else continue;
+    rows.push({type:e.type+(e.half?' (절반)':''),price:e.price,qty:e.qty,amount:amt,pl});
+  }
+  if(st.mode==='reverse'&&rows.length)st.revDay=st.revDay+1;
+  const flags={};
+  if(st.qty<=0&&sold){
+    const cyc=st.realized;
+    rows.push({type:`✅ 사이클 종료 — 실현손익 ${sgn$(cyc)} → 새 사이클 대기 (복리)`,price:null,qty:null,amount:null,pl:null});
+    st.T=0;st.avg=0;st.qty=0;st.mode='normal';st.revDay=0;st.realized=0;
+    flags.cycleEnd=true;flags.cycleRealized=cyc;
+  }else if(st.mode==='normal'&&st.T>split-1){
+    rows.push({type:'⚠️ 소진 발생 → 리버스모드 전환',price:null,qty:null,amount:null,pl:null});
+    st.mode='reverse';st.revDay=0;
+    flags.toReverse=true;
+  }
+  return {st,rows,flags};
+}
+
+/* ===== 프로세스 저장소 ===== */
+let PROCS=[],curProc=null;
+function loadProcs(){
+  try{PROCS=JSON.parse(localStorage.getItem('mm_procs')||'[]')}catch(e){PROCS=[]}
+  // v0.5 보정: 중간 시작 프로세스의 원금이 잔금만으로 저장돼 수익률이 부풀려지던 문제
+  let fixed=false;
+  PROCS.forEach(p=>{
+    if(p.startMode==='mid'&&p.init&&p.init.qty>0&&p.principal===p.init.cash){
+      p.principal=round2(p.init.cash+p.init.qty*(p.init.avg||0));fixed=true;
+    }
+    // v0.7: 실현손익 필드가 없는 기존 데이터 보정
+    if(p.st&&p.st.realized==null)p.st.realized=0;
+    if(p.init&&p.init.realized==null)p.init.realized=0;
+  });
+  if(fixed)saveProcs();
+}
+function saveProcs(){try{localStorage.setItem('mm_procs',JSON.stringify(PROCS))}catch(e){toast('⚠️ 저장 실패 (localStorage)')}}
+function getProc(id){return PROCS.find(p=>p.id===id)}
+function renderAll(){renderProcs();renderDetail();}
+
+/* ===== 새 프로세스 ===== */
+function toggleNewForm(){
+  const f=$('newForm');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+function npModeChange(){
+  const mid=document.querySelector('input[name="np_mode"]:checked').value==='mid';
+  $('np_midFields').style.display=mid?'block':'none';
+  $('np_cash_label').textContent=mid?'현재 잔금 ($)':'투자 원금 ($)';
+  npCheckRev();
+}
+function npCheckRev(){
+  const T=num('np_T')||0,split=parseInt($('np_split').value);
+  $('np_revRow').style.display=(T>split-1)?'flex':'none';
+}
+function createProc(){
+  const mode=document.querySelector('input[name="np_mode"]:checked').value;
+  const ticker=$('np_ticker').value,split=parseInt($('np_split').value);
+  const cash=num('np_cash'),bigPct=num('np_bigpct')==null?12:num('np_bigpct');
+  if(cash==null||cash<0){toast('금액을 입력하세요');return;}
+  let st;
+  if(mode==='first'){
+    if(cash<=0){toast('투자 원금을 입력하세요');return;}
+    st={T:0,cash,qty:0,avg:0,mode:'normal',revDay:0,realized:0};
+  }else{
+    const T=num('np_T'),avg=num('np_avg'),qty=num('np_qty');
+    if(T==null||T<0){toast('현재 T값을 입력하세요');return;}
+    if(qty==null||qty<0){toast('보유수량을 입력하세요');return;}
+    if(qty>0&&(avg==null||avg<=0)){toast('평단을 입력하세요');return;}
+    const isRev=T>split-1;
+    const revDay=isRev?parseInt((document.querySelector('input[name="np_rev"]:checked')||{value:'0'}).value):0;
+    st={T,cash,qty:qty||0,avg:avg||0,mode:isRev?'reverse':'normal',revDay,realized:num('np_realized')||0};
+  }
+  const cnt=PROCS.length+1;
+  const name=($('np_name').value||'').trim()||`${ticker} ${split}분할 #${cnt}`;
+  const p={
+    id:'p'+Date.now().toString(36),
+    name,ticker,split,bigPct,
+    principal:mode==='first'?cash:round2(st.cash+st.qty*(st.avg||0)-(st.realized||0)), // 중간 시작: 잔금 + 보유 매입원가 − 기실현손익 = 원금 추정
+    startMode:mode,
+    createdAt:todayStr(),
+    init:{...st},
+    st,history:[],exitFlag:false
+  };
+  PROCS.push(p);saveProcs();
+  curProc=p.id;
+  $('newForm').style.display='none';
+  $('np_cash').value='';$('np_name').value='';$('np_T').value='';$('np_avg').value='';$('np_qty').value='';$('np_realized').value='';
+  renderAll();
+  toast(`프로세스 "${name}" 생성 완료`);
+  if(p.ticker&&!chartData[p.ticker])loadChartData(p.ticker);
+}
+
+/* ===== 프로세스 보드 ===== */
+function phaseLabel(p){
+  const st=p.st;
+  if(st.mode==='reverse')return st.revDay===0?'리버스 첫날 대기':'리버스 진행';
+  if(st.T===0&&st.qty===0)return '처음매수 대기';
+  return st.T<p.split/2?'전반전':'후반전';
+}
+const pctHTML=x=>`<span class="${x>=0?'up':'down'}">${x>=0?'+':''}${x.toFixed(2)}%</span>`;
+// 수익률 2종: ret = 원금 대비 (평가액 기준), stk = 보유주식 평단 대비 (현재가 기준)
+function procReturns(p){
+  const st=p.st,q=QUOTES[p.ticker];
+  if(!q)return null;
+  const val=st.qty*q.last+st.cash;
+  const ret=p.principal>0?(val-p.principal)/p.principal*100:null;
+  const stk=(st.qty>0&&st.avg>0)?(q.last-st.avg)/st.avg*100:null;
+  return {val,ret,stk,last:q.last};
+}
+function renderProcs(){
+  const el=$('procList');
+  if(!PROCS.length){
+    el.innerHTML='<div class="callout info" style="grid-column:1/-1">아직 프로세스가 없습니다. <b>[＋ 새 프로세스]</b>로 시작하세요. 예) TQQQ 20분할 $7,000 와 SOXL 40분할 $10,000 를 각각 만들어 동시에 관리할 수 있습니다.</div>';
+    return;
+  }
+  el.innerHTML=PROCS.map(p=>{
+    const st=p.st;
+    const r=procReturns(p);
+    return `<div class="proc-card${p.id===curProc?' active':''}" onclick="selectProc('${p.id}')">
+      <div class="pname">${p.name}
+        <span class="badge tk">${p.ticker} ${p.split}분할</span>
+        <span class="badge ${st.mode}">${st.mode==='reverse'?'리버스':'일반'}</span>
+        ${pendingClose(p)?'<span class="badge" style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e">📬 미기록</span>':''}
+      </div>
+      <div class="pstats">
+        T ${fmtT(st.T)} · ${phaseLabel(p)}<br>
+        보유 ${st.qty}주 ${st.avg>0?`· 평단 $${fmt$(st.avg)}`:''} · 잔금 $${fmt$(st.cash)}
+      </div>
+      ${r?`<div class="pval">평가 $${fmt$(r.val)}${r.ret!=null?` · 원금 ${pctHTML(r.ret)}`:''}${r.stk!=null?`<br>보유주식 ${pctHTML(r.stk)} <span style="font-weight:400;color:var(--sub)">(평단 대비)</span>`:''}</div>`:''}
+      ${(st.realized||0)!==0?`<div class="pval">실현손익 <span class="${st.realized>=0?'up':'down'}">${sgn$(st.realized)}${p.principal>0?` (원금의 ${sgnPct(st.realized/p.principal*100)})`:''}</span> <span style="font-weight:400;color:var(--sub)">(현 사이클)</span></div>`:''}
+    </div>`;
+  }).join('');
+}
+function selectProc(id){
+  curProc=id;
+  renderProcs();renderDetail();
+}
+
+/* ===== 미기록 거래일 자동 감지 · 체결 예측 ===== */
+// 차트의 마지막 확정 종가 날짜가 이 프로세스의 마지막 기록보다 최신이면 {date, close} 반환
+function pendingClose(p){
+  const d=chartData[p.ticker];
+  if(!d||!d.dates||!d.dates.length)return null;
+  let closes=d.closes,dates=d.dates;
+  if(usMarketOpen()){closes=closes.slice(0,-1);dates=dates.slice(0,-1);}
+  if(!closes.length)return null;
+  const date=dates[dates.length-1],close=closes[closes.length-1];
+  if(p.createdAt&&p.createdAt>date)return null;              // 프로세스 생성 전 거래일
+  if(p.lastCheckedDate&&p.lastCheckedDate>=date)return null; // 이미 확인(체결 없음 포함)
+  const lastRec=p.history.length?p.history[p.history.length-1].date:null;
+  if(lastRec&&lastRec>=date)return null;                     // 이미 기록됨
+  return {date,close};
+}
+function pendingJudge(p,pend){
+  try{
+    const isRevL=p.st.mode==='reverse'&&p.st.revDay>0;
+    const sR=isRevL?getStarR(p,true):null;
+    if(isRevL&&!sR)return null;
+    return judgeFills(p,pend.close,{limitFilled:false,starR:sR});
+  }catch(e){return null;}
+}
+function applyPending(id){
+  if(curProc!==id){curProc=id;renderAll();}
+  const p=getProc(id);if(!p)return;
+  const pend=pendingClose(p);if(!pend)return;
+  if($('rc_date'))$('rc_date').value=pend.date;
+  if($('rc_close'))$('rc_close').value=pend.close.toFixed(2);
+  if($('rc_limit'))$('rc_limit').checked=false;
+  previewRecord();
+  const pv=$('rc_preview');if(pv)pv.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function dismissPending(id,date){
+  const p=getProc(id);if(!p)return;
+  p.lastCheckedDate=date;
+  saveProcs();renderAll();
+  toast(date+' 확인 완료 — 기록 없이 넘어갑니다');
+}
+
+/* ===== 프로세스 상세 ===== */
+function renderDetail(){
+  const box=$('procDetail');
+  const p=getProc(curProc);
+  if(!p){box.innerHTML='';destroyProcCharts();return;}
+  const st=p.st,q=QUOTES[p.ticker];
+  const ord=computeOrders(p);
+  const r=procReturns(p);
+
+  let chips=`<div class="chips">
+    <span class="chip ${st.mode==='reverse'?'hot':'gray'}">${ord.phase||phaseLabel(p)}</span>
+    <span class="chip">T = ${fmtT(st.T)}</span>
+    ${st.avg>0?`<span class="chip">평단 $${fmt$(st.avg)}</span>`:''}
+    <span class="chip">보유 ${st.qty}주</span>
+    <span class="chip">잔금 $${fmt$(st.cash)}</span>
+    <span class="chip ${(st.realized||0)<0?'hot':'green'}">실현손익(현 사이클) ${sgn$(st.realized||0)}${p.principal>0?` · 원금의 ${sgnPct((st.realized||0)/p.principal*100)}`:''}</span>`;
+  ord.chips.forEach(c=>{chips+=`<span class="chip ${c[0]}">${c[1]}</span>`;});
+  if(r&&r.ret!=null)chips+=`<span class="chip ${r.ret>=0?'green':'hot'}">평가 $${fmt$(r.val)} · 원금 대비 ${r.ret>=0?'+':''}${r.ret.toFixed(2)}%</span>`;
+  if(r&&r.stk!=null)chips+=`<span class="chip ${r.stk>=0?'green':'hot'}">보유주식 ${r.stk>=0?'+':''}${r.stk.toFixed(2)}% (평단 $${fmt$(st.avg)} → 현재 $${fmt$(r.last)})</span>`;
+  chips+='</div>';
+
+  let exitBanner='';
+  if(st.mode==='reverse'&&p.exitFlag){
+    exitBanner=`<div class="callout ok">🏁 <b>리버스 종료 조건 충족!</b> 마지막 기록 종가가 평단 −${p.ticker==='TQQQ'?15:20}% 위로 올라왔습니다. 확인 후 복귀하세요.
+      <button class="btn btn-navy btn-mini" style="margin-left:10px" onclick="exitReverse('${p.id}')">일반모드로 복귀</button></div>`;
+  }else if(st.mode==='reverse'&&st.revDay>0){
+    exitBanner=`<div style="margin:10px 0"><button class="btn btn-line btn-mini" onclick="exitReverse('${p.id}')">↩ 일반모드로 수동 복귀 (종료 조건 직접 확인 시)</button></div>`;
+  }
+
+  // 미기록 거래일 자동 예측 배너
+  const pend=pendingClose(p);
+  let pendHTML='';
+  if(pend){
+    const pev=pendingJudge(p,pend);
+    const summary=pev==null?'별지점 데이터 부족 — 직접 입력해 주세요'
+      :pev.length?pev.map(e=>`<b>${e.type}${e.half?' (절반)':''} ${e.qty}주 @ $${fmt$(e.price)}</b>`).join(' · ')
+      :'<b>체결 없음</b> (매수점과 매도점 사이에서 마감)';
+    pendHTML=`<div class="callout info">📬 <b>미기록 거래일 감지</b> — ${pend.date} 종가 <b>$${fmt$(pend.close)}</b> 기준 자동 예측: ${summary}
+      <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">
+        ${pev&&pev.length?`<button class="btn btn-pri btn-mini" onclick="applyPending('${p.id}')">✔ 예측 확인하고 기록하기</button>`:''}
+        <button class="btn btn-line btn-mini" onclick="dismissPending('${p.id}','${pend.date}')">${pev&&pev.length?'예측이 틀림 · 이 날 건너뛰기':'체결 없음 확인'}</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--sub);margin-top:6px">※ 종가 기반 추정입니다. [기록하기]를 누르면 아래 미리보기에 채워지고, 수량·가격을 실제 체결 내역과 대조·수정한 뒤 저장합니다.${st.mode==='normal'&&st.qty>0?' 장중 지정가매도 체결은 종가로 판정할 수 없으니, 체결됐다면 미리보기 전에 체크박스를 켜세요.':''}</div>
+    </div>`;
+  }
+
+  const ordHTML=ord.warn
+    ?`<div class="callout warn">⚠️ ${ord.warn}</div>`
+    :`<div class="res-grid">
+        <div><b>📈 오늘의 매수표</b>${buyTable(ord.buyRows)}</div>
+        <div><b>📉 오늘의 매도표</b>${sellTable(ord.sellRows)}</div>
+      </div>
+      ${ord.notes.length?`<p class="res-note">${ord.notes.map(n=>'· '+n).join('<br>')}</p>`:''}`;
+
+  const isRevLater=st.mode==='reverse'&&st.revDay>0;
+  const starRec=isRevLater?getStarR(p,true):null;
+  const recHTML=`
+    <div class="rec-box">
+      <b>📝 체결 기록</b> <span style="font-size:13px;color:var(--sub)">— 장 마감 후 실제 결과를 반영하세요. 체결이 없던 날은 기록하지 않아도 됩니다.</span>
+      ${usMarketOpen()?'<div class="callout warn" style="margin:10px 0 0">⏳ 지금은 미국 장중입니다. 오늘 종가는 장 마감 후 확정되므로 마감 후에 기록하는 것을 권장합니다.</div>':''}
+      <div class="in-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+        <div><label>날짜</label><input type="date" id="rc_date" value="${todayStr()}"></div>
+        <div><label>종가 ($)</label>
+          <div class="in-flex"><input type="number" id="rc_close" step="0.01" placeholder="그날 종가">
+          <button class="fill-btn" onclick="rcFillClose()">↻ 최근종가</button></div></div>
+        ${isRevLater?`<div><label>별지점 ★ ($) <span class="lt">· 그날 기준 직전 5거래일 평균</span></label>
+          <input type="number" id="rc_star" step="0.01" value="${starRec!=null?starRec.toFixed(2):''}"></div>`:''}
+        ${st.mode==='normal'&&st.qty>0?`<div><label>지정가매도 체결 여부 <span class="lt">· 장중 터치 시</span></label>
+          <div class="radio-row" style="padding:6px 0"><label><input type="checkbox" id="rc_limit" onchange="previewRecord()"> 체결됐음</label></div></div>`:''}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-navy btn-mini" onclick="previewRecord()">체결 판정 미리보기</button>
+      </div>
+      <div id="rc_preview"></div>
+    </div>`;
+
+  let histHTML='';
+  if(p.history.length){
+    let rows=[...p.history].reverse().map((h,i)=>`<tr>
+      <td>${h.date}</td><td style="text-align:left">${h.type}</td>
+      <td>${h.price!=null?fmt$(h.price):'—'}</td><td>${h.qty!=null?h.qty:'—'}</td>
+      <td>${h.amount!=null?fmt$(h.amount):'—'}</td>
+      <td class="${h.pl>0?'up':h.pl<0?'down':''}">${h.pl!=null?sgn$(h.pl):'—'}</td>
+      <td>${fmtT(h.after.T)}</td><td>${h.after.avg>0?fmt$(h.after.avg):'—'}</td>
+      <td>${h.after.qty}</td><td>${fmt$(h.after.cash)}</td>
+    </tr>`).join('');
+    histHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <b>📒 거래 이력 (${p.history.length}건 · 최신순)</b>
+        <span class="spacer" style="margin-left:auto"></span>
+        <button class="btn btn-line btn-mini" onclick="undoLast('${p.id}')">↩ 마지막 기록 취소</button>
+        <button class="btn btn-line btn-mini" onclick="exportCSV('${p.id}')">⬇ CSV (엑셀)</button>
+      </div>
+      <div class="hist-wrap"><table class="xtbl">
+        <tr><th>날짜</th><th>구분</th><th>체결가</th><th>수량</th><th>금액</th><th>실현손익</th><th>T</th><th>평단</th><th>보유</th><th>잔금</th></tr>
+        ${rows}
+      </table></div>`;
+  }else{
+    histHTML='<b>📒 거래 이력</b><div class="callout info">아직 기록이 없습니다. 첫 체결이 발생하면 위의 [체결 기록]으로 반영하세요.</div>';
+  }
+
+  box.innerHTML=`<div class="card">
+    <div class="proc-head">
+      <div><h3>${p.name}</h3>
+        <span class="badge tk">${p.ticker} ${p.split}분할</span>
+        <span class="badge ${st.mode}">${st.mode==='reverse'?'리버스모드':'일반모드'}</span>
+        <span style="font-size:12px;color:#94a3b8"> 시작일 ${p.createdAt} · 원금${p.startMode==='mid'?'(추정)':''} $${fmt$(p.principal)}</span>
+      </div>
+      <div class="proc-actions">
+        <button class="btn btn-line btn-mini" onclick="showOnChart('${p.id}')">📊 차트에 평단 표시</button>
+        <button class="btn btn-danger btn-mini" id="delBtn" onclick="delProc('${p.id}')">🗑 삭제</button>
+      </div>
+    </div>
+    ${chips}
+    ${exitBanner}
+    ${pendHTML}
+    <b>🎯 오늘의 주문표</b>
+    ${ordHTML}
+    <hr class="sep">
+    ${recHTML}
+    <hr class="sep">
+    ${p.history.length?`<b>📈 프로세스 추이</b>
+    <div class="mini-charts">
+      <div class="mc"><canvas id="chT"></canvas></div>
+      <div class="mc"><canvas id="chAvg"></canvas></div>
+      <div class="mc"><canvas id="chPL"></canvas></div>
+    </div>
+    <hr class="sep">`:''}
+    ${histHTML}
+  </div>`;
+  destroyProcCharts();
+  if(p.history.length)renderProcCharts(p);
+}
+
+/* ===== 프로세스 추이 그래프 (T · 평단 · 실현손익) ===== */
+let procCharts=[];
+function destroyProcCharts(){procCharts.forEach(c=>{try{c.destroy()}catch(e){}});procCharts=[];}
+function procSeries(p){
+  const labels=[],T=[],avg=[],pl=[];
+  let cum=(p.init&&p.init.realized)||0;
+  labels.push(((p.createdAt||'').slice(5)||'').replace('-','.')+' 시작');
+  T.push(fmtT(p.init?p.init.T:0));
+  avg.push(p.init&&p.init.avg>0?round2(p.init.avg):null);
+  pl.push(round2(cum));
+  p.history.forEach(h=>{
+    if(!h.after)return;
+    cum+=(h.pl||0);
+    labels.push(h.date?h.date.slice(5).replace('-','.'):'');
+    T.push(fmtT(h.after.T));
+    avg.push(h.after.avg>0?round2(h.after.avg):null);
+    pl.push(round2(cum));
+  });
+  return {labels,T,avg,pl};
+}
+function renderProcCharts(p){
+  destroyProcCharts();
+  if(typeof Chart==='undefined'||!$('chT'))return;
+  const s=procSeries(p);
+  const mk=(el,title,data,color,fmt)=>procCharts.push(new Chart(el,{
+    type:'line',
+    data:{labels:s.labels,datasets:[{data,borderColor:color,backgroundColor:color+'14',fill:true,pointRadius:2.5,pointHitRadius:8,borderWidth:2,tension:.15,spanGaps:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},title:{display:true,text:title,font:{weight:'700',size:13},color:'#475569'},
+        tooltip:{callbacks:{label:c=>' '+fmt(c.parsed.y)}}},
+      scales:{x:{ticks:{maxTicksLimit:6,maxRotation:0,font:{size:10.5}},grid:{display:false}},
+        y:{ticks:{maxTicksLimit:6,font:{size:10.5}}}}}
+  }));
+  mk($('chT'),'T값 변화',s.T,'#2f6df6',v=>'T = '+fmtT(v));
+  mk($('chAvg'),'평단가 변화 ($)',s.avg,'#059669',v=>'평단 $'+fmtNum(v));
+  mk($('chPL'),'실현손익 누적 ($)',s.pl,'#dc2626',v=>'누적 '+sgn$(v));
+}
+
+/* ===== 체결 기록 ===== */
+function rcFillClose(){
+  const p=getProc(curProc);if(!p)return;
+  const q=QUOTES[p.ticker];
+  if(!q){toast('시세가 아직 로드되지 않았습니다');return;}
+  $('rc_close').value=q.last.toFixed(2);
+  if(usMarketOpen())toast('⚠️ 미국 장중 — 지금 값은 실시간가입니다. 종가 확정 후 기록을 권장합니다');
+  previewRecord();
+}
+function previewRecord(){
+  const p=getProc(curProc);if(!p)return;
+  const box=$('rc_preview');
+  const close=num('rc_close');
+  if(close==null||close<=0){box.innerHTML='<div class="callout info">종가를 입력한 뒤 [체결 판정 미리보기]를 눌러주세요.</div>';return;}
+  const isRevLater=p.st.mode==='reverse'&&p.st.revDay>0;
+  const starR=isRevLater?num('rc_star'):null;
+  if(isRevLater&&(starR==null||starR<=0)){box.innerHTML='<div class="callout danger">⚠️ 별지점(★)을 입력하세요.</div>';return;}
+  const limitFilled=!!($('rc_limit')&&$('rc_limit').checked);
+  const ev=judgeFills(p,close,{limitFilled,starR});
+  if(!ev.length){
+    box.innerHTML=`<div class="callout info">종가 $${fmt$(close)} 기준, <b>체결된 주문이 없습니다.</b> (매수점과 매도점 사이) 기록할 내용이 없으면 저장하지 않아도 됩니다.</div>`;
+    return;
+  }
+  const sim=applyEvents(p.st,p.split,ev);
+  let rowsHTML=ev.map((e,i)=>`
+    <div class="prev-row">
+      <span class="ptype">${e.type}${e.half?' (절반)':''}</span>
+      <span class="plab">가격</span><input type="number" step="0.01" id="pv_price_${i}" value="${e.price.toFixed(2)}">
+      <span class="plab">수량</span><input type="number" step="1" id="pv_qty_${i}" value="${e.qty}">
+    </div>`).join('');
+  box.innerHTML=`
+    <div style="margin-top:12px"><b>자동 판정 결과</b> <span style="font-size:12.5px;color:var(--sub)">(실제 체결과 다르면 수정하세요)</span></div>
+    ${rowsHTML}
+    <div class="callout ${sim.flags.cycleEnd?'ok':sim.flags.toReverse?'danger':'info'}" style="margin-top:10px">
+      저장 시 → T <b>${fmtT(p.st.T)} → ${fmtT(sim.st.T)}</b> · 평단 <b>${sim.st.avg>0?'$'+fmt$(sim.st.avg):'—'}</b> · 보유 <b>${sim.st.qty}주</b> · 잔금 <b>$${fmt$(sim.st.cash)}</b> · 실현손익(사이클) <b class="${(sim.flags.cycleEnd?sim.flags.cycleRealized:sim.st.realized)>=0?'up':'down'}">${sgn$(sim.flags.cycleEnd?sim.flags.cycleRealized:sim.st.realized)}</b>
+      ${sim.flags.cycleEnd?`<br>✅ <b>사이클 종료!</b> 이번 사이클 실현손익 <b>${sgn$(sim.flags.cycleRealized)}</b> — 보유가 0이 되어 새 사이클(복리) 대기 상태가 됩니다.`:''}
+      ${sim.flags.toReverse?'<br>⚠️ <b>소진 발생!</b> 저장하면 리버스모드로 전환됩니다. (다음 거래일 = 리버스 첫날 MOC 매도)':''}
+    </div>
+    <button class="btn btn-pri" onclick="commitRecord(${ev.length})">✔ 기록 저장</button>
+    <input type="hidden" id="pv_meta" value='${JSON.stringify(ev.map(e=>({type:e.type,half:!!e.half})))}'>`;
+}
+function commitRecord(n){
+  const p=getProc(curProc);if(!p)return;
+  const date=$('rc_date').value||todayStr();
+  const close=num('rc_close');
+  let meta;try{meta=JSON.parse($('pv_meta').value)}catch(e){return;}
+  const ev=[];
+  for(let i=0;i<n;i++){
+    const price=num('pv_price_'+i),qty=num('pv_qty_'+i);
+    if(price==null||qty==null||qty<=0||price<=0)continue;
+    const e={type:meta[i].type,price,qty};
+    if(meta[i].type==='매수')e.half=meta[i].half&&price>p.st.avg;
+    ev.push(e);
+  }
+  if(!ev.length){toast('저장할 체결 내역이 없습니다');return;}
+  const res=applyEvents(p.st,p.split,ev);
+  const recId=Date.now().toString(36);
+  res.rows.forEach(r=>{r.recId=recId;r.date=date;r.after={T:res.st.T,cash:res.st.cash,qty:res.st.qty,avg:res.st.avg,mode:res.st.mode,revDay:res.st.revDay,realized:res.st.realized};});
+  p.history.push(...res.rows);
+  p.st=res.st;
+  if(!p.lastCheckedDate||date>p.lastCheckedDate)p.lastCheckedDate=date;
+  // 리버스 종료 조건 체크
+  if(p.st.mode==='reverse'&&p.st.avg>0&&close!=null){
+    const cut=p.ticker==='TQQQ'?0.15:0.20;
+    p.exitFlag=close>p.st.avg*(1-cut)+EPS;
+  }else p.exitFlag=false;
+  saveProcs();renderAll();
+  toast('기록 저장 완료 — 다음 주문표가 갱신되었습니다');
+}
+function exitReverse(id){
+  const p=getProc(id);if(!p)return;
+  const recId=Date.now().toString(36);
+  p.st.mode='normal';p.st.revDay=0;p.exitFlag=false;
+  p.history.push({recId,date:todayStr(),type:'🔄 리버스 종료 → 일반모드 복귀 (T 연결)',price:null,qty:null,amount:null,pl:null,
+    after:{T:p.st.T,cash:p.st.cash,qty:p.st.qty,avg:p.st.avg,mode:'normal',revDay:0,realized:p.st.realized||0}});
+  saveProcs();renderAll();
+  toast('일반모드로 복귀했습니다 (T값 유지)');
+}
+function undoLast(id){
+  const p=getProc(id);if(!p||!p.history.length)return;
+  const rid=p.history[p.history.length-1].recId;
+  while(p.history.length&&p.history[p.history.length-1].recId===rid)p.history.pop();
+  const last=p.history[p.history.length-1];
+  p.st=last?{...last.after}:{...p.init};
+  if(p.st.realized==null)p.st.realized=0; // 실현손익 필드가 없는 구버전 기록 대비
+  p.lastCheckedDate=p.history.length?p.history[p.history.length-1].date:null; // 취소한 날짜를 다시 판정할 수 있게
+  p.exitFlag=false;
+  saveProcs();renderAll();
+  toast('마지막 기록을 취소했습니다');
+}
+let delArm=null;
+function delProc(id){
+  if(delArm!==id){
+    delArm=id;
+    const b=$('delBtn');if(b){b.textContent='정말 삭제할까요? (한번 더 클릭)';}
+    setTimeout(()=>{delArm=null;const b2=$('delBtn');if(b2)b2.textContent='🗑 삭제';},3500);
+    return;
+  }
+  PROCS=PROCS.filter(p=>p.id!==id);
+  if(curProc===id)curProc=PROCS.length?PROCS[0].id:null;
+  delArm=null;
+  saveProcs();renderAll();
+  toast('프로세스를 삭제했습니다');
+}
+function showOnChart(id){
+  const p=getProc(id);if(!p)return;
+  setChartSym(p.ticker);
+  if(p.st.avg>0)$('c_avg').value=p.st.avg.toFixed(2);
+  drawChart();
+  document.getElementById('chart').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===== 내보내기 / 가져오기 ===== */
+function download(filename,text,mime){
+  const b=new Blob([text],{type:mime||'application/octet-stream'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function exportAll(){
+  if(!PROCS.length){toast('내보낼 프로세스가 없습니다');return;}
+  download(`무한매수_백업_${todayStr()}.json`,JSON.stringify(PROCS,null,2),'application/json');
+  toast('백업 파일을 다운로드했습니다');
+}
+function importAll(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!Array.isArray(data))throw new Error();
+      PROCS=data;curProc=PROCS.length?PROCS[0].id:null;
+      saveProcs();renderAll();
+      toast(`백업 불러오기 완료 (${PROCS.length}개 프로세스)`);
+    }catch(e){toast('⚠️ 올바른 백업 파일이 아닙니다');}
+  };
+  r.readAsText(f);
+  ev.target.value='';
+}
+function exportCSV(id){
+  const p=getProc(id);if(!p||!p.history.length){toast('내보낼 이력이 없습니다');return;}
+  const head='날짜,구분,체결가,수량,금액,실현손익,T,평단,보유,잔금\n';
+  const body=p.history.map(h=>[
+    h.date,`"${h.type}"`,h.price!=null?h.price:'',h.qty!=null?h.qty:'',
+    h.amount!=null?round2(h.amount):'',h.pl!=null?round2(h.pl):'',fmtT(h.after.T),h.after.avg>0?round2(h.after.avg):'',h.after.qty,round2(h.after.cash)
+  ].join(',')).join('\n');
+  download(`${p.name}_이력_${todayStr()}.csv`,'﻿'+head+body,'text/csv;charset=utf-8');
+  toast('CSV 파일을 다운로드했습니다');
+}
+
+/* ===== 초기화 ===== */
+function refreshAll(){
+  loadQuotes();
+  loadChartData('TQQQ',true);
+  loadChartData('SOXL',true);
+}
+(function init(){
+  const c=loadCache('mm_q');
+  if(c&&c.v){
+    Object.assign(QUOTES,c.v);
+    KRW=QUOTES['KRW=X']?QUOTES['KRW=X'].last:null;
+    renderCards();
+    setStatus('저장된 캐시 표시 중 — 최신 시세 불러오는 중…');
+  }else renderCards();
+  loadProcs();
+  if(PROCS.length)curProc=PROCS[0].id;
+  renderAll();
+  $('c_avg').addEventListener('input',drawChart);
+  $('np_split').addEventListener('change',npCheckRev);
+  $('np_T')&&$('np_T').addEventListener('input',npCheckRev);
+  loadQuotes();
+  loadChartData('TQQQ');
+  loadChartData('SOXL');
+  // PWA: 서비스워커 등록 (file:// 로 열면 미지원이라 건너뜀 — 호스팅(https) 필요)
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
