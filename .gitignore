@@ -2,3 +2,6 @@
 deployed.html
 .vercel/
 worker/
+
+.vercel
+.env*

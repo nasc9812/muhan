@@ -24,7 +24,10 @@ async function issueToken() {
       client_secret: process.env.TOSS_CLIENT_SECRET,
     }),
   });
-  if (!r.ok) throw new Error('token issue failed: ' + r.status);
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    throw new Error('token issue failed: ' + r.status + ' ' + t.slice(0, 200));
+  }
   const j = await r.json();
   tokCache = { v: j.access_token, exp: Date.now() / 1000 + (j.expires_in || 3600) };
   return j.access_token;
