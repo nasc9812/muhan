@@ -279,7 +279,7 @@ footer a{color:#8fc1ff}
       TQQQ·SOXL은 3배 레버리지 ETF로 원금 전액 손실이 가능한 고위험 상품입니다. 본 도구는 투자 권유가 아니며 모든 투자 판단과 책임은 본인에게 있습니다.
     </div>
     <div class="foot-meta">
-      <span>무한매수법 V4.0 매매 시트 · v1.0 (2026-07-07)</span>
+      <span>무한매수법 V4.0 매매 시트 · v1.1 (2026-07-07)</span>
       <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ 맨 위로</a>
     </div>
   </div>
@@ -321,6 +321,33 @@ const PROXIES=[
   u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,
   u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
 ];
+
+/* 토스증권 시세 중계 워커 — API 키는 워커(서버)에만 존재하고 이 페이지에는 없다.
+   TQQQ·SOXL 실시간가(야간거래 포함) + 확정 일봉 종가 + 환율을 한 번에 받는다. */
+const TOSS_PROXY_DEFAULT=''; // Cloudflare Worker 배포 후 주소 입력
+const TOSS_PROXY=(localStorage.getItem('mm_toss_proxy')||TOSS_PROXY_DEFAULT).trim().replace(/\/+$/,'');
+async function loadToss(){
+  if(!TOSS_PROXY)return false;
+  try{
+    const r=await fetch(TOSS_PROXY+'/v1/summary',{signal:AbortSignal.timeout(8000)});
+    if(!r.ok)return false;
+    const j=await r.json();
+    let got=false;
+    ['TQQQ','SOXL'].forEach(sym=>{
+      const p=j.prices&&j.prices[sym];
+      const all=(j.candles&&j.candles[sym])||[];
+      const done=all.filter(c=>c.completed); // 확정 종가만 — 진행 중(야간 포함) 세션 제외
+      if(!p||!done.length)return;
+      const lastDone=done[done.length-1].close;
+      const inProgress=all.length>0&&!all[all.length-1].completed;
+      const prev=inProgress?lastDone:(done.length>1?done[done.length-2].close:lastDone);
+      QUOTES[sym]={last:p.last,prev,refClose:lastDone,closes:done.map(c=>c.close),dates:done.map(c=>c.date),src:'toss'};
+      got=true;
+    });
+    if(j.fx&&j.fx.rate)QUOTES['KRW=X']={last:j.fx.rate,prev:j.fx.rate,closes:[],src:'toss'};
+    return got;
+  }catch(e){return false;}
+}
 async function fetchJSON(url,validate){
   validate=validate||(j=>j&&typeof j==='object');
   for(const p of PROXIES){
@@ -348,15 +375,18 @@ function usMarketOpen(){
     return m>=570&&m<960;
   }catch(e){return false;}
 }
-// 주문 기준 '전일 종가' — 장중에는 last가 실시간가라서 prev(직전 확정 종가)를 사용
+// 주문 기준 '전일 종가' — 토스 시세면 확정 종가(refClose), 아니면 장중일 때 prev로 보정
 function refClose(sym){
   const q=QUOTES[sym];if(!q)return null;
+  if(q.src==='toss'&&q.refClose)return q.refClose;
   return (usMarketOpen()&&q.prev)?q.prev:q.last;
 }
 
 async function loadQuotes(){
   setStatus('시세 불러오는 중…');
   let ok=false;
+  const toss=await loadToss(); // 토스증권 우선 (TQQQ·SOXL·환율 실시간)
+  if(toss)ok=true;
   try{
     const syms=QUOTE_DEFS.map(d=>encodeURIComponent(d.sym)).join(',');
     const j=await fetchJSON(
@@ -364,6 +394,7 @@ async function loadQuotes(){
       x=>x&&x.spark&&Array.isArray(x.spark.result)&&x.spark.result.length>0
     );
     j.spark.result.forEach(r=>{
+      if(QUOTES[r.symbol]&&QUOTES[r.symbol].src==='toss')return; // 토스 시세가 우선
       const resp=r&&r.response&&r.response[0]; if(!resp)return;
       const closes=((resp.indicators||{}).quote||[{}])[0].close||[];
       const cl=closes.filter(v=>v!=null).map(Number);
@@ -372,7 +403,7 @@ async function loadQuotes(){
       const prev=(typeof meta.previousClose==='number')?meta.previousClose:(cl.length>1?cl[cl.length-2]:last);
       if(last!=null)QUOTES[r.symbol]={last:+last,prev:+prev,closes:cl};
     });
-    ok=QUOTE_DEFS.some(d=>QUOTES[d.sym]);
+    ok=ok||QUOTE_DEFS.some(d=>QUOTES[d.sym]);
   }catch(e){}
   if(!QUOTES['KRW=X']){
     try{
@@ -385,7 +416,7 @@ async function loadQuotes(){
   if(ok){
     saveCache('mm_q',QUOTES);
     renderCards();
-    setStatus(`업데이트 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} · Yahoo Finance · ${usMarketOpen()?'🟢 미국 장중 (실시간가)':'미국 장 마감'}`);
+    setStatus(`업데이트 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} · ${toss?'토스증권 실시간(야간 포함) + Yahoo 지수':'Yahoo Finance'} · ${usMarketOpen()?'🟢 미국 장중':'미국 정규장 마감'}`);
     renderProcs();renderDetail();
   }else{
     const c=loadCache('mm_q');
@@ -413,6 +444,7 @@ function cardHTML(def){
     const price=def.type==='fx'?'₩'+fmtNum(q.last):(def.type==='etf'?'$':'')+fmtNum(q.last);
     let sub=def.desc;
     if(def.type==='etf'&&KRW)sub=`≈ ₩${fmtKR(q.last*KRW)} · ${def.desc}`;
+    if(q.src==='toss')sub+=' · 토스 실시간';
     body=`<div class="price">${price} <span class="chg ${cls}">${arrow} ${Math.abs(chg).toFixed(2)}%</span></div>
       <div class="sub">전일 ${fmtNum(q.prev)} · ${sub}</div>`;
   }
@@ -531,10 +563,16 @@ function sellTable(rows){
 }
 // 별지점(리버스): 직전 5거래일 종가 평균 — 차트 데이터에서 자동
 function getStarR(p,forRecord){
-  const d=chartData[p.ticker];
-  let cl=d?d.closes:(QUOTES[p.ticker]?QUOTES[p.ticker].closes:null);
-  if(!cl)return null;
-  if(usMarketOpen())cl=cl.slice(0,-1); // 장중이면 마지막 캔들이 실시간가라 제외
+  const q=QUOTES[p.ticker];
+  let cl;
+  if(q&&q.src==='toss'&&q.closes&&q.closes.length){
+    cl=q.closes; // 토스: 이미 확정 종가만 담겨 있음
+  }else{
+    const d=chartData[p.ticker];
+    cl=d?d.closes:(q?q.closes:null);
+    if(!cl)return null;
+    if(usMarketOpen())cl=cl.slice(0,-1); // 장중이면 마지막 캔들이 실시간가라 제외
+  }
   if(cl.length<5)return null;
   const seg=forRecord&&cl.length>=6?cl.slice(-6,-1):cl.slice(-5);
   return round2(seg.reduce((a,b)=>a+b,0)/seg.length);
@@ -827,10 +865,16 @@ function selectProc(id){
 /* ===== 미기록 거래일 자동 감지 · 체결 예측 ===== */
 // 차트의 마지막 확정 종가 날짜가 이 프로세스의 마지막 기록보다 최신이면 {date, close} 반환
 function pendingClose(p){
-  const d=chartData[p.ticker];
-  if(!d||!d.dates||!d.dates.length)return null;
-  let closes=d.closes,dates=d.dates;
-  if(usMarketOpen()){closes=closes.slice(0,-1);dates=dates.slice(0,-1);}
+  const q=QUOTES[p.ticker];
+  let closes,dates;
+  if(q&&q.src==='toss'&&q.dates&&q.dates.length){
+    closes=q.closes;dates=q.dates; // 토스: 확정 종가 + 미국 동부 거래일
+  }else{
+    const d=chartData[p.ticker];
+    if(!d||!d.dates||!d.dates.length)return null;
+    closes=d.closes;dates=d.dates;
+    if(usMarketOpen()){closes=closes.slice(0,-1);dates=dates.slice(0,-1);}
+  }
   if(!closes.length)return null;
   const date=dates[dates.length-1],close=closes[closes.length-1];
   if(p.createdAt&&p.createdAt>date)return null;              // 프로세스 생성 전 거래일

@@ -1,0 +1,12 @@
+name = "muhan-toss-proxy"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# 배포 전 실제 KV 네임스페이스 ID로 교체:
+#   npx wrangler kv namespace create TOKENS
+# 시크릿 등록 (키는 절대 이 파일이나 저장소에 넣지 말 것):
+#   npx wrangler secret put TOSS_CLIENT_ID
+#   npx wrangler secret put TOSS_CLIENT_SECRET
+[[kv_namespaces]]
+binding = "TOKENS"
+id = "REPLACE_ON_DEPLOY"
